@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-border: hsl(214.3 31.8% 91.4%);
+  --color-input: hsl(214.3 31.8% 91.4%);
+  --color-ring: hsl(221.2 83.2% 53.3%);
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(222.2 84% 4.9%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(222.2 84% 4.9%);
+  --color-primary: hsl(221.2 83.2% 53.3%);
+  --color-primary-foreground: hsl(210 40% 98%);
+  --color-secondary: hsl(210 40% 96.1%);
+  --color-secondary-foreground: hsl(222.2 47.4% 11.2%);
+  --color-muted: hsl(210 40% 96.1%);
+  --color-muted-foreground: hsl(215.4 16.3% 46.9%);
+  --color-accent: hsl(210 40% 96.1%);
+  --color-accent-foreground: hsl(222.2 47.4% 11.2%);
+  --color-destructive: hsl(0 84.2% 60.2%);
+  --color-destructive-foreground: hsl(210 40% 98%);
+  --radius: 0.5rem;
+}
+
+body {
+  @apply bg-background text-foreground;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { @apply bg-muted rounded-full; }
+::-webkit-scrollbar-thumb { @apply bg-muted-foreground/30 rounded-full; }
+::-webkit-scrollbar-thumb:hover { @apply bg-muted-foreground/50; }
+
+.markdown-content h1 { @apply text-2xl font-bold mt-6 mb-4; }
+.markdown-content h2 { @apply text-xl font-semibold mt-5 mb-3; }
+.markdown-content h3 { @apply text-lg font-semibold mt-4 mb-2; }
+.markdown-content p { @apply my-3 leading-relaxed; }
+.markdown-content ul { @apply list-disc pl-6 my-3; }
+.markdown-content ol { @apply list-decimal pl-6 my-3; }
+.markdown-content li { @apply my-1; }
+.markdown-content code { @apply bg-muted px-1.5 py-0.5 rounded text-sm font-mono; }
+.markdown-content pre { @apply bg-muted p-4 rounded-lg overflow-x-auto my-4; }
+.markdown-content pre code { @apply bg-transparent p-0; }
+.markdown-content table { @apply w-full border-collapse my-4; }
+.markdown-content th, .markdown-content td { @apply border border-border px-3 py-2 text-left; }
+.markdown-content th { @apply bg-muted font-semibold; }
+.markdown-content blockquote { @apply border-l-4 border-primary pl-4 my-4 italic; }
+
+.file-tree { font-family: ui-monospace, monospace; font-size: 0.875rem; }
+.file-tree-item { @apply py-0.5 rounded px-1; }
+.file-tree-item:hover { @apply bg-muted/50; }
+
+@keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
