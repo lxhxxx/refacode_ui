@@ -6,22 +6,11 @@ Refacode UI 是一個由 AI 驅動的代碼重構平台，旨在迭代地現代�
 ## 系統架構圖 (System Diagram)
 
 ```mermaid
-graph TD
-    User[使用者] -->|互動| Frontend[React 前端]
-    Frontend -->|HTTP API| Backend[FastAPI 後端]
-    Frontend <-->|SSE 事件| Backend
-
-    subgraph BackendServices[後端服務 (Backend Services)]
-        Backend -->|編排| Engine[重構引擎 (Refactor Engine)]
-        Backend -->|分析| GitHubSvc[GitHub 服務]
-        Engine -->|調用| AI[AI 服務 / OpenAI]
-        Engine -->|執行| Tests[測試執行器]
-    end
-
-    subgraph External[外部服務 (External)]
-        GitHubSvc -->|Clone| RemoteRepo[遠端 Repository]
-        AI -->|LLM API| OpenAIAPI[OpenAI API]
-    end
+graph TD;
+    A-->B;
+    A-->C;
+    B-->D;
+    C-->D;
 ```
 
 ## 後端架構 (Backend Architecture - Python/FastAPI)
