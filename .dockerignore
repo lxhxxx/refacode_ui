@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Git
+.git/
+.gitignore
+
+# Env
+.env
+
+# Build outputs
+dist/
+build/
