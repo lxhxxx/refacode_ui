@@ -4,26 +4,28 @@ This is an AI-powered code refactoring system that enables iterative modernizati
 
 ## Prerequisites
 
-- **Node.js**: v20.19.0 or higher (Required for Vite 7)
-- **Python**: v3.8 or higher
-- **Package Managers**: `npm` (for frontend), `pip` or `uv` (for backend)
+Before running the project, you need to install the following tools:
+
+1.  **Node.js** (v20.19.0 or higher)
+    -   [Download Node.js](https://nodejs.org/)
+    -   *Why?* Required for the frontend (Vite 7) and provides `npm`.
+2.  **Python** (v3.8 or higher, v3.12 recommended)
+    -   [Download Python](https://www.python.org/)
+3.  **uv** (Python Package Manager)
+    -   *Windows*: `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`
+    -   *macOS/Linux*: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+    -   *Pip*: `pip install uv`
+    -   *Why?* Extremely fast dependency management for the backend.
 
 ## Setup & Installation
 
 ### 1. Backend
 
-Navigate to the backend directory and install dependencies:
+Install dependencies using uv (from project root):
 
 ```bash
-cd backend
-# Using uv (Recommended)
-uv venv
-uv pip install -r requirements.txt
-
-# Or using standard pip
-# python -m venv .venv
-# .venv\Scripts\activate
-# pip install -r requirements.txt
+# Creates virtual environment and installs dependencies from pyproject.toml
+uv sync
 ```
 
 ### 2. Frontend
@@ -43,8 +45,8 @@ You need to run both the backend and frontend terminals simultaneously.
 
 ```bash
 cd backend
-# If using venv
-.venv\Scripts\python -m uvicorn main:app --host 0.0.0.0 --port 12000 --reload
+# Using uv run (finds the .venv in project root automatically)
+uv run uvicorn main:app --host 0.0.0.0 --port 12000 --reload
 ```
 
 ### Frontend (Port 12001)
@@ -55,6 +57,23 @@ npm run dev -- --host 0.0.0.0
 ```
 
 Access the application at: [http://localhost:12001](http://localhost:12001)
+
+## Docker Deployment
+
+You can run the entire application using Docker Compose.
+
+1.  **Start Services**
+    ```bash
+    docker-compose up --build
+    ```
+2.  **Access Application**
+    -   Frontend: [http://localhost:12001](http://localhost:12001)
+    -   Backend: [http://localhost:12000](http://localhost:12000)
+
+3.  **Stop Services**
+    ```bash
+    docker-compose down
+    ```
 
 ## Architecture
 

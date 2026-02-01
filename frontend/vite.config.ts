@@ -10,7 +10,7 @@ export default defineConfig({
     allowedHosts: ['work-2-bqfofzafgguziaht.prod-runtime.all-hands.dev'],
     proxy: {
       '/api': {
-        target: 'http://localhost:12000',
+        target: process.env.BACKEND_URL || 'http://localhost:12000',
         changeOrigin: true,
       }
     }
