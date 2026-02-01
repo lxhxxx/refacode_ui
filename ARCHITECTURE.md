@@ -7,20 +7,20 @@ Refacode UI is an AI-powered code refactoring platform designed to modernize leg
 
 ```mermaid
 graph TD
-    User[User] -->|Interacts| Frontend[React Client]
-    Frontend -->|HTTP API| Backend[FastAPI Server]
-    Frontend <--|SSE Events| Backend
-    
-    subgraph BackendServices ["Backend Services"]
-        Backend -->|Orchestrates| Engine[Refactor Engine]
-        Backend -->|Analyzes| GitHub[GitHub Service]
-        Engine -->|Calls| AI[AI Service / OpenAI]
-        Engine -->|Runs| Tests[Test Runner]
+    U[User] --> FE[React Frontend]
+    FE --> BE[FastAPI Backend]
+    BE --> FE
+
+    subgraph Backend_Services
+        BE --> ENG[Refactor Engine]
+        BE --> GHS[GitHub Service]
+        ENG --> AI[AI Service]
+        ENG --> TST[Test Runner]
     end
-    
-    subgraph External ["External"]
-        GitHub -->|Clones| RemoteRepo[Remote Repository]
-        AI -->|LLM API| OpenAI[OpenAI API]
+
+    subgraph External_Services
+        GHS --> RRP[Remote Repository]
+        AI --> OAI[OpenAI API]
     end
 ```
 
