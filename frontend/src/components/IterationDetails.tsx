@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { 
-  CheckCircle2, Circle, FileText, ListChecks, 
-  TestTube2, ClipboardList, ArrowRight 
+import {
+  CheckCircle2, Circle, FileText, ListChecks,
+  TestTube2, ClipboardList, ArrowRight
 } from 'lucide-react';
 import { Iteration, GoalItem } from '../lib/types';
 import { cn } from '../lib/utils';
@@ -22,7 +22,7 @@ const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
 
 function GoalsList({ goals }: { goals: GoalItem[] }) {
   const completedCount = goals.filter(g => g.completed).length;
-  
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between mb-4">
@@ -33,7 +33,7 @@ function GoalsList({ goals }: { goals: GoalItem[] }) {
       </div>
       <div className="space-y-2">
         {goals.map((goal) => (
-          <div 
+          <div
             key={goal.id}
             className={cn(
               "flex items-start gap-3 p-3 rounded-lg border",
@@ -107,7 +107,7 @@ function TestResults({ iteration }: { iteration: Iteration }) {
           </span>
         </div>
         <div className="h-3 bg-muted rounded-full overflow-hidden">
-          <div 
+          <div
             className={cn(
               "h-full transition-all duration-500",
               passRate >= 100 && "bg-green-500",
@@ -125,7 +125,7 @@ function TestResults({ iteration }: { iteration: Iteration }) {
           <h5 className="font-medium text-sm text-destructive">Top Failing Files</h5>
           <div className="space-y-1">
             {results.top_failing_files.map((file, idx) => (
-              <div 
+              <div
                 key={idx}
                 className="flex items-center gap-2 text-sm p-2 bg-red-500/5 rounded border border-red-500/20"
               >
@@ -146,13 +146,13 @@ export function IterationDetails({ iteration }: IterationDetailsProps) {
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b">
+      <div className="flex items-center justify-between pb-4 border-b border-border">
         <h3 className="font-semibold text-lg">Iteration #{iteration.number}</h3>
         {iteration.stop_reason && (
           <span className={cn(
             "text-xs px-2 py-1 rounded-full",
-            iteration.stop_reason === 'tests_all_pass' 
-              ? "bg-green-500/10 text-green-600" 
+            iteration.stop_reason === 'tests_all_pass'
+              ? "bg-green-500/10 text-green-600"
               : "bg-yellow-500/10 text-yellow-600"
           )}>
             {iteration.stop_reason.replace(/_/g, ' ')}
@@ -166,15 +166,15 @@ export function IterationDetails({ iteration }: IterationDetailsProps) {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 py-3 border-b">
+      <div className="flex gap-1 py-3 border-b border-border">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
               "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-              activeTab === tab.id 
-                ? "bg-primary text-primary-foreground" 
+              activeTab === tab.id
+                ? "bg-primary text-primary-foreground"
                 : "hover:bg-muted text-muted-foreground"
             )}
           >

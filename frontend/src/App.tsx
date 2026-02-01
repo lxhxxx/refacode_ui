@@ -1,14 +1,14 @@
 import { useState, useCallback, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { 
-  Github, Lock, Unlock, Play, Square, RefreshCw, 
+import {
+  Github, Lock, Unlock, Play, Square, RefreshCw,
   FileCode2, FileText, ListTree, Loader2, ChevronRight,
   AlertCircle, CheckCircle2, Sparkles, Zap
 } from 'lucide-react';
 import { cn } from './lib/utils';
-import { 
-  FileNode, Iteration, IterationMetrics, AnalysisStep, 
-  StopConditions, Project 
+import {
+  FileNode, Iteration, IterationMetrics, AnalysisStep,
+  StopConditions, Project
 } from './lib/types';
 import * as api from './lib/api';
 import { FileTree } from './components/FileTree';
@@ -19,6 +19,12 @@ import { IterationDetails } from './components/IterationDetails';
 import { MetricsChart, MetricsSummary } from './components/MetricsChart';
 import { PhaseProgress } from './components/PhaseProgress';
 import { StopConditionsDisplay } from './components/StopConditions';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+
 
 type AppPhase = 'init' | 'analyzing' | 'analyzed' | 'start' | 'running' | 'completed';
 type AnalysisTab = 'tree' | 'report' | 'plan';
@@ -31,15 +37,17 @@ const defaultStopConditions: StopConditions = {
   max_consecutive_no_improvement: 3,
 };
 
+
+
 function App() {
   // Phase tracking
   const [phase, setPhase] = useState<AppPhase>('init');
-  
+
   // Init phase state
   const [repoUrl, setRepoUrl] = useState('');
   const [initPrompt, setInitPrompt] = useState('');
   const [isLocked, setIsLocked] = useState(false);
-  
+
   // Analysis state
   const [projectId, setProjectId] = useState<string | null>(null);
   const [analysisSteps, setAnalysisSteps] = useState<AnalysisStep[]>([
@@ -53,13 +61,13 @@ function App() {
   const [fileTree, setFileTree] = useState<FileNode | null>(null);
   const [reportContent, setReportContent] = useState('');
   const [planContent, setPlanContent] = useState('');
-  
+
   // Start phase state
   const [editedReport, setEditedReport] = useState('');
   const [editedPlan, setEditedPlan] = useState('');
   const [startPrompt, setStartPrompt] = useState('');
   const [stopConditions] = useState<StopConditions>(defaultStopConditions);
-  
+
   // Iteration state
   const [iterations, setIterations] = useState<Iteration[]>([]);
   const [currentIteration, setCurrentIteration] = useState<number | null>(null);
@@ -70,26 +78,26 @@ function App() {
   const [consecutiveNoImprovement, setConsecutiveNoImprovement] = useState(0);
   const [stopReason, setStopReason] = useState<string | null>(null);
   const [finalSummary, setFinalSummary] = useState<any>(null);
-  
+
   const closeStreamRef = useRef<(() => void) | null>(null);
 
   // Handle analysis
   const handleAnalyze = useCallback(async () => {
     if (!repoUrl.trim()) return;
-    
+
     setIsLocked(true);
     setPhase('analyzing');
-    
+
     try {
       // Create project
       const { project_id } = await api.createProject(repoUrl, initPrompt);
       setProjectId(project_id);
-      
+
       // Start streaming analysis
       const close = api.analyzeProjectStream(project_id, (event) => {
         if (event.type === 'step') {
           const { step, status, message } = event.data;
-          setAnalysisSteps(prev => prev.map(s => 
+          setAnalysisSteps(prev => prev.map(s =>
             s.id === step ? { ...s, status, message } : s
           ));
         } else if (event.type === 'file_tree') {
@@ -106,7 +114,7 @@ function App() {
           setIsLocked(false);
         }
       });
-      
+
       closeStreamRef.current = close;
     } catch (error) {
       console.error('Failed to start analysis:', error);
@@ -118,15 +126,15 @@ function App() {
   // Handle start refactoring
   const handleStartRefactoring = useCallback(async () => {
     if (!projectId) return;
-    
+
     // Save edited content
     await api.updateReportPlan(projectId, editedReport || reportContent, editedPlan || planContent);
-    
+
     // Start refactoring
     await api.startRefactoring(projectId, startPrompt, stopConditions);
-    
+
     setPhase('running');
-    
+
     // Stream refactoring updates
     const close = api.refactorStream(projectId, (event) => {
       if (event.type === 'iteration_start') {
@@ -151,30 +159,30 @@ function App() {
         setSelectedIteration(event.data.iteration);
       } else if (event.type === 'phase') {
         setCurrentPhase(event.data.phase);
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, phase: event.data.phase } : it
         ));
       } else if (event.type === 'goals') {
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, goals: event.data.goals } : it
         ));
       } else if (event.type === 'goal_update') {
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? {
             ...it,
             goals: it.goals.map(g => g.id === event.data.goal_id ? { ...g, completed: event.data.completed } : g)
           } : it
         ));
       } else if (event.type === 'test_results') {
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, test_results: event.data.results } : it
         ));
       } else if (event.type === 'evaluation') {
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, evaluation_report: event.data.report } : it
         ));
       } else if (event.type === 'next_plan') {
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, next_plan: event.data.plan } : it
         ));
       } else if (event.type === 'metrics') {
@@ -186,18 +194,18 @@ function App() {
           lines_added: event.data.metrics.lines_added,
           lines_removed: event.data.metrics.lines_removed,
         };
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, metrics } : it
         ));
         setMetricsHistory(prev => [...prev, metrics]);
         setTotalTokens(event.data.metrics.cumulative_tokens);
       } else if (event.type === 'continue') {
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, continue_reason: event.data.reason } : it
         ));
       } else if (event.type === 'stop') {
         setStopReason(event.data.reason);
-        setIterations(prev => prev.map(it => 
+        setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, stop_reason: event.data.reason } : it
         ));
       } else if (event.type === 'complete') {
@@ -205,7 +213,7 @@ function App() {
         setFinalSummary(event.data.summary);
       }
     });
-    
+
     closeStreamRef.current = close;
   }, [projectId, editedReport, editedPlan, reportContent, planContent, startPrompt, stopConditions, currentIteration]);
 
@@ -225,20 +233,30 @@ function App() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-50">
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Sparkles className="w-6 h-6 text-primary" />
+            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-primary shadow-sm hover:bg-primary/20 transition-colors">
+              <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <h1 className="font-bold text-lg">AI Code Refactoring</h1>
-              <p className="text-xs text-muted-foreground">Iterative modernization workflow</p>
+            <div className="flex flex-col">
+              <h1 className="font-bold text-lg tracking-tight text-foreground/90">AI Code Refactoring</h1>
+              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Iterative Modernization</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Zap className="w-4 h-4" />
-            <span className="capitalize">{phase}</span>
+
+          <div className="flex items-center gap-3">
+            <div className={cn(
+              "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border shadow-sm transition-all",
+              phase === 'completed'
+                ? "bg-green-500/10 text-green-700 border-green-200"
+                : phase === 'running' || phase === 'analyzing'
+                  ? "bg-blue-500/10 text-blue-700 border-blue-200 animate-pulse"
+                  : "bg-secondary text-secondary-foreground border-transparent"
+            )}>
+              {phase === 'running' || phase === 'analyzing' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+              <span className="capitalize">{phase}</span>
+            </div>
           </div>
         </div>
       </header>
@@ -248,68 +266,61 @@ function App() {
         {(phase === 'init' || phase === 'analyzing' || phase === 'analyzed') && (
           <div className="space-y-6">
             {/* Input Section */}
-            <div className="grid gap-6 lg:grid-cols-2">
-              {/* Repo URL */}
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 text-sm font-medium">
-                  <Github className="w-4 h-4" />
-                  GitHub Repository URL
-                  {isLocked && <Lock className="w-3 h-3 text-muted-foreground" />}
-                </label>
-                <input
-                  type="url"
-                  value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
-                  disabled={isLocked}
-                  placeholder="https://github.com/owner/repo"
-                  className={cn(
-                    "w-full px-4 py-3 rounded-lg border bg-background",
-                    "focus:outline-none focus:ring-2 focus:ring-primary/50",
-                    isLocked && "opacity-70 cursor-not-allowed"
-                  )}
-                />
-              </div>
-
-              {/* Init Prompt */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-2 text-sm font-medium">
-                    <FileCode2 className="w-4 h-4" />
-                    Init Prompt
+            <Card>
+              <CardContent className="pt-6 space-y-6">
+                {/* Repo URL */}
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Github className="w-4 h-4" />
+                    GitHub Repository URL
                     {isLocked && <Lock className="w-3 h-3 text-muted-foreground" />}
-                  </label>
-                  <InitPromptGuidelines />
+                  </Label>
+                  <Input
+                    type="url"
+                    value={repoUrl}
+                    onChange={(e) => setRepoUrl(e.target.value)}
+                    disabled={isLocked}
+                    placeholder="https://github.com/owner/repo"
+                    className="h-11"
+                  />
                 </div>
-                <textarea
-                  value={initPrompt}
-                  onChange={(e) => setInitPrompt(e.target.value)}
-                  disabled={isLocked}
-                  placeholder="Describe your refactoring goals, target language/framework, scope..."
-                  rows={4}
-                  className={cn(
-                    "w-full px-4 py-3 rounded-lg border bg-background resize-none",
-                    "focus:outline-none focus:ring-2 focus:ring-primary/50",
-                    isLocked && "opacity-70 cursor-not-allowed"
-                  )}
-                />
-              </div>
-            </div>
 
-            {/* Analyze Button */}
-            {phase === 'init' && (
-              <button
-                onClick={handleAnalyze}
-                disabled={!repoUrl.trim()}
-                className={cn(
-                  "flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all",
-                  "bg-primary text-primary-foreground hover:bg-primary/90",
-                  "disabled:opacity-50 disabled:cursor-not-allowed"
+                {/* Init Prompt */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="flex items-center gap-2">
+                      <FileCode2 className="w-4 h-4" />
+                      Init Prompt
+                      {isLocked && <Lock className="w-3 h-3 text-muted-foreground" />}
+                    </Label>
+                    <InitPromptGuidelines />
+                  </div>
+                  <Textarea
+                    value={initPrompt}
+                    onChange={(e) => setInitPrompt(e.target.value)}
+                    disabled={isLocked}
+                    placeholder="Describe your refactoring goals, target language/framework, scope..."
+                    rows={4}
+                    className="resize-none"
+                  />
+                </div>
+
+                {/* Analyze Button */}
+                {phase === 'init' && (
+                  <Button
+                    onClick={handleAnalyze}
+                    disabled={!repoUrl.trim()}
+                    className="w-full h-11 text-base"
+                    size="lg"
+                  >
+                    <Play className="w-4 h-4 mr-2" />
+                    Analyze Repository
+                  </Button>
                 )}
-              >
-                <Play className="w-4 h-4" />
-                Analyze Repository
-              </button>
-            )}
+              </CardContent>
+            </Card>
+
+
 
             {/* Analysis Progress */}
             {phase === 'analyzing' && (
@@ -326,7 +337,7 @@ function App() {
             {(phase === 'analyzing' || phase === 'analyzed') && (fileTree || reportContent || planContent) && (
               <div className="space-y-4">
                 {/* Tabs */}
-                <div className="flex gap-1 border-b">
+                <div className="flex gap-1 border-b border-border">
                   {[
                     { id: 'tree' as const, label: 'File Tree', icon: ListTree },
                     { id: 'report' as const, label: 'Report', icon: FileText },
@@ -337,8 +348,8 @@ function App() {
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
                         "flex items-center gap-2 px-4 py-2 border-b-2 -mb-px transition-colors",
-                        activeTab === tab.id 
-                          ? "border-primary text-foreground" 
+                        activeTab === tab.id
+                          ? "border-primary text-foreground"
                           : "border-transparent text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -360,14 +371,14 @@ function App() {
                     <FileTree tree={fileTree} />
                   )}
                   {activeTab === 'report' && (
-                    <div className="p-4 bg-card rounded-lg border max-h-[500px] overflow-auto">
+                    <div className="p-4 bg-card rounded-lg border border-border max-h-[500px] overflow-auto">
                       <div className="markdown-content">
                         <ReactMarkdown>{reportContent || 'Generating report...'}</ReactMarkdown>
                       </div>
                     </div>
                   )}
                   {activeTab === 'plan' && (
-                    <div className="p-4 bg-card rounded-lg border max-h-[500px] overflow-auto">
+                    <div className="p-4 bg-card rounded-lg border border-border max-h-[500px] overflow-auto">
                       <div className="markdown-content">
                         <ReactMarkdown>{planContent || 'Generating plan...'}</ReactMarkdown>
                       </div>
@@ -381,7 +392,7 @@ function App() {
 
         {/* Start Phase */}
         {phase === 'analyzed' && (
-          <div className="mt-8 space-y-6 border-t pt-8">
+          <div className="mt-8 space-y-6 border-t border-border pt-8">
             <h2 className="text-xl font-semibold flex items-center gap-2">
               <ChevronRight className="w-5 h-5 text-primary" />
               Configure Refactoring
@@ -454,7 +465,7 @@ function App() {
                     Stop
                   </button>
                 </div>
-                <PhaseProgress 
+                <PhaseProgress
                   phases={[
                     { id: 'analyze', label: 'Analyze', status: 'pending' },
                     { id: 'plan', label: 'Plan', status: 'pending' },
@@ -462,8 +473,8 @@ function App() {
                     { id: 'test', label: 'Test', status: 'pending' },
                     { id: 'evaluate', label: 'Evaluate', status: 'pending' },
                     { id: 'next', label: 'Next', status: 'pending' },
-                  ]} 
-                  currentPhase={currentPhase} 
+                  ]}
+                  currentPhase={currentPhase}
                 />
               </div>
             )}
@@ -493,7 +504,7 @@ function App() {
                   selectedIteration={selectedIteration}
                   onSelect={setSelectedIteration}
                 />
-                
+
                 {/* Stop Conditions */}
                 <StopConditionsDisplay
                   conditions={stopConditions}
