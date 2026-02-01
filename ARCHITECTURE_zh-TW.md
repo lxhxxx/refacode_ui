@@ -11,14 +11,14 @@ graph TD
     Frontend -->|HTTP API| Backend[FastAPI 後端]
     Frontend <--|SSE 事件| Backend
     
-    subgraph "後端服務 (Backend Services)"
+    subgraph BackendServices ["後端服務 (Backend Services)"]
         Backend -->|編排| Engine[重構引擎 (Refactor Engine)]
         Backend -->|分析| GitHub[GitHub 服務]
         Engine -->|調用| AI[AI 服務 / OpenAI]
         Engine -->|執行| Tests[測試執行器]
     end
     
-    subgraph "外部服務 (External)"
+    subgraph External ["外部服務 (External)"]
         GitHub -->|Clone| RemoteRepo[遠端 Repository]
         AI -->|LLM API| OpenAI[OpenAI API]
     end

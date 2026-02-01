@@ -11,14 +11,14 @@ graph TD
     Frontend -->|HTTP API| Backend[FastAPI Server]
     Frontend <--|SSE Events| Backend
     
-    subgraph "Backend Services"
+    subgraph BackendServices ["Backend Services"]
         Backend -->|Orchestrates| Engine[Refactor Engine]
         Backend -->|Analyzes| GitHub[GitHub Service]
         Engine -->|Calls| AI[AI Service / OpenAI]
         Engine -->|Runs| Tests[Test Runner]
     end
     
-    subgraph "External"
+    subgraph External ["External"]
         GitHub -->|Clones| RemoteRepo[Remote Repository]
         AI -->|LLM API| OpenAI[OpenAI API]
     end
