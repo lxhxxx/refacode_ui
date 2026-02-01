@@ -13,6 +13,9 @@ export default defineConfig({
         target: process.env.BACKEND_URL || 'http://localhost:12000',
         changeOrigin: true,
       }
+    },
+    watch: {
+      usePolling: true,
     }
   }
 })
