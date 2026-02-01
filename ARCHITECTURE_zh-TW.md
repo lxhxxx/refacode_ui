@@ -11,18 +11,18 @@ graph TD
     FE -->|HTTP API| BE[FastAPI 後端]
     BE -->|SSE 事件| FE
 
-    subgraph "後端服務 (Backend Services)"
-        BE -->|編排| ENG[重構引擎 (Refactor Engine)]
-        BE -->|分析| GHS[GitHub 服務]
-        ENG -->|調用| AI[AI 服務 / OpenAI]
-        ENG -->|執行| TST[測試執行器]
+    subgraph "後端服務 - Backend Services"
+        BE -->|編排| ENG[重構引擎 - Refactor Engine]
+        BE -->|分析| GHS[GitHub 服務 - GitHub Service]
+        ENG -->|調用| AI[AI 服務 - OpenAI]
+        ENG -->|執行| TST[測試執行器 - Test Runner]
     end
 
-    subgraph "外部服務 (External)"
+    subgraph "外部服務 - External"
         GHS -->|Clone| RRP[遠端 Repository]
         AI -->|LLM API| OAI[OpenAI API]
     end
-    
+
 ```
 
 ## 後端架構 (Backend Architecture - Python/FastAPI)
