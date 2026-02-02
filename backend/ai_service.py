@@ -40,41 +40,41 @@ class AIService:
         """Generate analysis report with streaming"""
         
         system_prompt = """You are an expert software architect and code analyst. 
-Your task is to analyze a codebase and generate a comprehensive analysis report in Markdown format.
-The report should include:
-1. Executive Summary
-2. Technology Stack Analysis
-3. Architecture Overview
-4. Code Quality Assessment
-5. Dependencies Analysis
-6. Security Considerations
-7. Refactoring Opportunities
-8. Risk Assessment
-9. Recommendations
+            Your task is to analyze a codebase and generate a comprehensive analysis report in Markdown format.
+            The report should include:
+            1. Executive Summary
+            2. Technology Stack Analysis
+            3. Architecture Overview
+            4. Code Quality Assessment
+            5. Dependencies Analysis
+            6. Security Considerations
+            7. Refactoring Opportunities
+            8. Risk Assessment
+            9. Recommendations
 
-Be thorough, specific, and actionable in your analysis."""
+            Be thorough, specific, and actionable in your analysis."""
 
         user_prompt = f"""Analyze this codebase and generate a detailed analysis report.
 
-## User Requirements:
-{init_prompt}
+                            ## User Requirements:
+                            {init_prompt}
 
-## File Structure:
-```
-{file_tree_str[:5000]}
-```
+                            ## File Structure:
+                            ```
+                            {file_tree_str[:5000]}
+                            ```
 
-## Language Statistics:
-{json.dumps(language_stats, indent=2)}
+                            ## Language Statistics:
+                            {json.dumps(language_stats, indent=2)}
 
-## Detected Frameworks:
-{', '.join(frameworks) if frameworks else 'None detected'}
+                            ## Detected Frameworks:
+                            {', '.join(frameworks) if frameworks else 'None detected'}
 
-## Total Files: {total_files}
-## Total Lines of Code: {total_lines}
+                            ## Total Files: {total_files}
+                            ## Total Lines of Code: {total_lines}
 
-## Key Configuration Files:
-"""
+                            ## Key Configuration Files:
+                            """
         for filename, content in list(key_files.items())[:10]:
             user_prompt += f"\n### {filename}\n```\n{content[:2000]}\n```\n"
 
@@ -151,32 +151,32 @@ Be thorough, specific, and actionable in your analysis."""
         """Generate implementation plan with streaming"""
         
         system_prompt = """You are an expert software architect and project manager.
-Your task is to create a detailed implementation plan for refactoring a codebase.
-The plan should be in Markdown format and include:
-1. Refactoring Goals
-2. Phase Breakdown (with iterations)
-3. Technical Approach
-4. Migration Strategy
-5. Testing Strategy
-6. Timeline Estimate
-7. Success Criteria
-8. Risk Mitigation
+                            Your task is to create a detailed implementation plan for refactoring a codebase.
+                            The plan should be in Markdown format and include:
+                            1. Refactoring Goals
+                            2. Phase Breakdown (with iterations)
+                            3. Technical Approach
+                            4. Migration Strategy
+                            5. Testing Strategy
+                            6. Timeline Estimate
+                            7. Success Criteria
+                            8. Risk Mitigation
 
-Be specific about which files/modules to change in each phase."""
+                            Be specific about which files/modules to change in each phase."""
 
         user_prompt = f"""Create an implementation plan based on this analysis:
 
-## User Requirements:
-{init_prompt}
+                            ## User Requirements:
+                            {init_prompt}
 
-## Analysis Report:
-{analysis_report[:4000]}
+                            ## Analysis Report:
+                            {analysis_report[:4000]}
 
-## Current Stack:
-Languages: {json.dumps(language_stats)}
-Frameworks: {', '.join(frameworks)}
+                            ## Current Stack:
+                            Languages: {json.dumps(language_stats)}
+                            Frameworks: {', '.join(frameworks)}
 
-Generate a detailed, actionable implementation plan in Markdown format."""
+                            Generate a detailed, actionable implementation plan in Markdown format."""
 
         if self.client:
             try:
@@ -277,42 +277,22 @@ Generate a detailed, actionable implementation plan in Markdown format."""
         changes_made: Dict[str, Any]
     ) -> str:
         """Generate evaluation report for the iteration"""
+        template_path = os.path.join(self.template_dir, 'mock_evaluation_report.jinja')
+        with open(template_path, 'r', encoding='utf-8') as fp:
+            prompt_template = fp.read()
+            template = self.env.from_string(prompt_template)
+            
+        goals_passed = sum(1 for g in iteration.goals if g.completed)
+        goals_total = len(iteration.goals)
         
-        report = f"""# Iteration {iteration.number} Evaluation Report
-
-## Summary
-- **Phase Completed**: {iteration.phase.value}
-- **Goals Achieved**: {sum(1 for g in iteration.goals if g.completed)}/{len(iteration.goals)}
-- **Test Pass Rate**: {test_results.pass_rate:.1f}%
-
-## Goals Status
-"""
-        for goal in iteration.goals:
-            status = "✅" if goal.completed else "⬜"
-            report += f"- {status} {goal.description}\n"
-        
-        report += f"""
-## Test Results
-- **Total Tests**: {test_results.total_tests}
-- **Passed**: {test_results.passed}
-- **Failed**: {test_results.failed}
-- **Skipped**: {test_results.skipped}
-
-## Changes Made
-- Files Modified: {changes_made.get('files_modified', 0)}
-- Lines Added: {changes_made.get('lines_added', 0)}
-- Lines Removed: {changes_made.get('lines_removed', 0)}
-
-## Observations
-- Code quality has improved
-- Test coverage is progressing
-- No major issues encountered
-
-## Recommendations for Next Iteration
-1. Continue with planned refactoring
-2. Focus on remaining failing tests
-3. Add more comprehensive test cases
-"""
+        report = template.render(
+            iteration=iteration,
+            test_results=test_results,
+            changes_made=changes_made,
+            goals_passed=goals_passed,
+            goals_total=goals_total,
+            test_pass_rate=test_results.pass_rate
+        )
         return report
     
     async def generate_next_plan(
@@ -322,38 +302,24 @@ Generate a detailed, actionable implementation plan in Markdown format."""
         evaluation_report: str
     ) -> str:
         """Generate plan for the next iteration"""
-        
+        template_path = os.path.join(self.template_dir, 'mock_next_plan.jinja')
+        with open(template_path, 'r', encoding='utf-8') as fp:
+            prompt_template = fp.read()
+            template = self.env.from_string(prompt_template)
+            
         next_num = iteration.number + 1
-        plan = f"""# Plan for Iteration {next_num}
-
-## Focus Areas
-Based on the evaluation of Iteration {iteration.number}:
-
-1. **Priority Items**
-   - Address failing tests from previous iteration
-   - Continue planned refactoring work
-   - Improve test coverage
-
-2. **Technical Tasks**
-   - Refactor next batch of modules
-   - Update related tests
-   - Update documentation
-
-3. **Quality Goals**
-   - Achieve higher test pass rate
-   - Maintain code quality standards
-   - Ensure backward compatibility
-
-## Expected Outcomes
-- Incremental improvement in test pass rate
-- More modules refactored
-- Better documentation coverage
-
-## Risk Considerations
-- Monitor for performance regressions
-- Watch for breaking changes
-- Validate security implications
-"""
+        # plan = template.render(
+        #     iteration=iteration,
+        #     next_num=next_num,
+        #     implementation_plan=implementation_plan,
+        #     evaluation_report=evaluation_report
+        # )
+        plan = template.render(
+            iteration=1,
+            next_num=2,
+            implementation_plan="implementation_plan",
+            evaluation_report="evaluation_report"
+        )
         return plan
     
     def check_stop_conditions(

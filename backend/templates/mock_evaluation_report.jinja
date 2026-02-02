@@ -1,0 +1,32 @@
+# Iteration {{ iteration.number }} Evaluation Report
+
+## Summary
+- **Phase Completed**: {{ iteration.phase.value }}
+- **Goals Achieved**: {{ goals_passed }}/{{ goals_total }}
+- **Test Pass Rate**: {{ test_pass_rate | round(1) }}%
+
+## Goals Status
+{% for goal in iteration.goals %}
+- {{ "✅" if goal.completed else "⬜" }} {{ goal.description }}
+{% endfor %}
+
+## Test Results
+- **Total Tests**: {{ test_results.total_tests | comma }}
+- **Passed**: {{ test_results.passed | comma }}
+- **Failed**: {{ test_results.failed | comma }}
+- **Skipped**: {{ test_results.skipped | comma }}
+
+## Changes Made
+- Files Modified: {{ changes_made.get('files_modified', 0) | comma }}
+- Lines Added: {{ changes_made.get('lines_added', 0) | comma }}
+- Lines Removed: {{ changes_made.get('lines_removed', 0) | comma }}
+
+## Observations
+- Code quality has improved
+- Test coverage is progressing
+- No major issues encountered
+
+## Recommendations for Next Iteration
+1. Continue with planned refactoring
+2. Focus on remaining failing tests
+3. Add more comprehensive test cases
