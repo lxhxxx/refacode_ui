@@ -89,8 +89,18 @@ class GitHubService:
     
     async def clone_repo(self, repo_url: str) -> Path:
         """Clone a GitHub repository"""
-        self.temp_dir = tempfile.mkdtemp(prefix='refactor_')
-        self.repo_path = Path(self.temp_dir) / 'repo'
+        # save repo in temp dir
+        # self.temp_dir = tempfile.mkdtemp(prefix='refactor_')
+        # self.repo_path = Path(self.temp_dir) / 'repo'
+        
+        # Create a local directory for repos
+        local_repos_dir = Path("downloaded_repos")
+        local_repos_dir.mkdir(exist_ok=True)
+        
+        # Use repo name from URL to create a subdirectory
+        repo_name = repo_url.split('/')[-1].replace('.git', '')
+        self.repo_path = local_repos_dir / repo_name
+        self.temp_dir = None # No temp dir to cleanup
         
         clone_url = repo_url
         if self.github_token and 'github.com' in repo_url:
@@ -101,11 +111,15 @@ class GitHubService:
                     f'https://{self.github_token}@github.com'
                 )
         
-        # Clone in background thread
-        await asyncio.get_event_loop().run_in_executor(
-            None,
-            lambda: Repo.clone_from(clone_url, str(self.repo_path), depth=1)
-        )
+        # Clone in background thread if not exists
+        if not self.repo_path.exists():
+            await asyncio.get_event_loop().run_in_executor(
+                None,
+                lambda: Repo.clone_from(clone_url, str(self.repo_path), depth=1)
+            )
+        else:
+             # If exists, we can optionally pull, but for safety we just use it as is
+             pass
         
         return self.repo_path
     
@@ -260,4 +274,7 @@ class GitHubService:
         if self.temp_dir and os.path.exists(self.temp_dir):
             shutil.rmtree(self.temp_dir, ignore_errors=True)
             self.temp_dir = None
-            self.repo_path = None
+        
+        # [MODIFIED] Do not clear repo_path as it is now local and persistent
+        # if self.repo_path:
+        #    self.repo_path = None
