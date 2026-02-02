@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   Github, Lock, Unlock, Play, Square, RefreshCw,
   FileCode2, FileText, ListTree, Loader2, ChevronRight,
@@ -37,6 +38,59 @@ const defaultStopConditions: StopConditions = {
   max_consecutive_no_improvement: 3,
 };
 
+
+
+interface EditorWithPreviewProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function EditorWithPreview({ label, value, onChange }: EditorWithPreviewProps) {
+  const [mode, setMode] = useState<'write' | 'preview'>('write');
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="text-sm font-medium">{label}</label>
+        <div className="flex bg-muted rounded-md p-1">
+          <button
+            onClick={() => setMode('write')}
+            className={cn(
+              "px-3 py-1 text-xs font-medium rounded-sm transition-all",
+              mode === 'write' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Write
+          </button>
+          <button
+            onClick={() => setMode('preview')}
+            className={cn(
+              "px-3 py-1 text-xs font-medium rounded-sm transition-all",
+              mode === 'preview' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Preview
+          </button>
+        </div>
+      </div>
+
+      {mode === 'write' ? (
+        <textarea
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full h-[250px] px-4 py-3 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-mono text-sm"
+        />
+      ) : (
+        <div className="w-full h-[250px] px-4 py-3 rounded-lg border bg-card overflow-auto">
+          <div className="markdown-content">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 
 function App() {
@@ -373,14 +427,14 @@ function App() {
                   {activeTab === 'report' && (
                     <div className="p-4 bg-card rounded-lg border border-border max-h-[500px] overflow-auto">
                       <div className="markdown-content">
-                        <ReactMarkdown>{reportContent || 'Generating report...'}</ReactMarkdown>
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{reportContent || 'Generating report...'}</ReactMarkdown>
                       </div>
                     </div>
                   )}
                   {activeTab === 'plan' && (
                     <div className="p-4 bg-card rounded-lg border border-border max-h-[500px] overflow-auto">
                       <div className="markdown-content">
-                        <ReactMarkdown>{planContent || 'Generating plan...'}</ReactMarkdown>
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{planContent || 'Generating plan...'}</ReactMarkdown>
                       </div>
                     </div>
                   )}
@@ -400,24 +454,16 @@ function App() {
 
             {/* Editable Report & Plan */}
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Edit Analysis Report</label>
-                <textarea
-                  value={editedReport || reportContent}
-                  onChange={(e) => setEditedReport(e.target.value)}
-                  rows={10}
-                  className="w-full px-4 py-3 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-mono text-sm"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Edit Implementation Plan</label>
-                <textarea
-                  value={editedPlan || planContent}
-                  onChange={(e) => setEditedPlan(e.target.value)}
-                  rows={10}
-                  className="w-full px-4 py-3 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-mono text-sm"
-                />
-              </div>
+              <EditorWithPreview
+                label="Edit Analysis Report"
+                value={editedReport || reportContent}
+                onChange={setEditedReport}
+              />
+              <EditorWithPreview
+                label="Edit Implementation Plan"
+                value={editedPlan || planContent}
+                onChange={setEditedPlan}
+              />
             </div>
 
             {/* Start Prompt */}
@@ -431,14 +477,14 @@ function App() {
                 onChange={(e) => setStartPrompt(e.target.value)}
                 placeholder="Add any adjustments, priorities, or specific instructions for the refactoring process..."
                 rows={3}
-                className="w-full px-4 py-3 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-3 h-[250px] rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
             </div>
 
             {/* Start Button */}
             <button
               onClick={handleStartRefactoring}
-              className="flex items-center gap-2 px-6 py-3 rounded-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-all"
+              className="flex items-center justify-center w-full gap-2 px-6 py-3 rounded-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-all"
             >
               <RefreshCw className="w-4 h-4" />
               Start Refactoring
@@ -543,7 +589,7 @@ function App() {
               <div className="mt-8 p-6 bg-card rounded-lg border space-y-4">
                 <h3 className="font-semibold text-lg">Final Report</h3>
                 <div className="markdown-content">
-                  <ReactMarkdown>{finalSummary.summary_text}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{finalSummary.summary_text}</ReactMarkdown>
                 </div>
               </div>
             )}

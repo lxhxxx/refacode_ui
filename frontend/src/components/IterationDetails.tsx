@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   CheckCircle2, Circle, FileText, ListChecks,
   TestTube2, ClipboardList, ArrowRight
@@ -190,12 +191,12 @@ export function IterationDetails({ iteration }: IterationDetailsProps) {
         {activeTab === 'tests' && <TestResults iteration={iteration} />}
         {activeTab === 'evaluation' && (
           <div className="markdown-content prose prose-sm max-w-none">
-            <ReactMarkdown>{iteration.evaluation_report || 'No evaluation report yet.'}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{iteration.evaluation_report || 'No evaluation report yet.'}</ReactMarkdown>
           </div>
         )}
         {activeTab === 'next' && (
           <div className="markdown-content prose prose-sm max-w-none">
-            <ReactMarkdown>{iteration.next_plan || 'No next plan generated yet.'}</ReactMarkdown>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{iteration.next_plan || 'No next plan generated yet.'}</ReactMarkdown>
           </div>
         )}
       </div>

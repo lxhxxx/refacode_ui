@@ -94,6 +94,19 @@ body {
   @apply list-decimal pl-6 my-3;
 }
 
+/* Fix for double bullets in checklist items */
+.markdown-content ul.contains-task-list {
+  @apply list-none pl-0;
+}
+
+.markdown-content li.task-list-item {
+  @apply list-none pl-0 flex items-start gap-2;
+}
+
+.markdown-content li.task-list-item input[type="checkbox"] {
+  @apply mt-1.5;
+}
+
 .markdown-content li {
   @apply my-1;
 }
