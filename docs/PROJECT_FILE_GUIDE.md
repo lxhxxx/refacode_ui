@@ -7,13 +7,25 @@
 | 檔案名稱 | 用途說明 |
 | :--- | :--- |
 | `README.md` | 專案的主說明文件，包含安裝步驟、啟動指令與系統概觀。 |
-| `ARCHITECTURE.md` | 英文版系統架構文件，包含資料流向圖與設計決策。 |
-| `ARCHITECTURE_zh-TW.md` | 中文版系統架構文件。 |
 | `docker-compose.yml` | Docker 編排檔，定義如何同時啟動後端 (Backend) 與前端 (Frontend) 容器及其網路連線。 |
 | `.gitignore` | 定義 Git 版本控制應忽略的檔案 (如 `node_modules`, `.venv`, `.env`)。 |
 | `.dockerignore` | 定義 Docker 建置時應忽略複製的檔案，優化映像檔大小與安全性。 |
 | `pyproject.toml` | Python 專案配置檔 (針對根目錄)，目前主要用於定義 `uv` 需要的依賴環境。 |
 | `uv.lock` | `uv` 套件管理器的鎖定檔，確保依賴版本的一致性。 |
+
+---
+
+## 📁 說明文件 (Docs) - `docs/`
+
+| 檔案名稱 | 用途說明 |
+| :--- | :--- |
+| `ARCHITECTURE.md` | 系統架構文件，包含資料流向圖與設計決策。 |
+| `PROJECT_FILE_GUIDE.md` | 專案檔案詳解，包含專案中每一個檔案的用途與功能。 |
+| `DEVELOPMENT_GUIDE.md` | 開發指南，包含開發環境設定與開發流程。 |
+| `MOCK_DATA_GUIDE.md` | 模擬資料指南，包含模擬的專案資料與測試結果。 |
+| `INTEGRATION_GUIDE.md` | 前後端串接指南，包含 .env 設定與完整資料流範例。 |
+| `API_DATA_TYPES.md` | API 資料型態對照表，列出前後端溝通的所有資料模型 (Pydantic / TypeScript)。 |
+| `SWAGGER_GUIDE_zh-TW.md` | Swagger UI 使用指南，說明如何查看與測試後端 API。 |
 
 ---
 
@@ -67,6 +79,7 @@
 | `PhaseProgress.tsx` | 階段進度條。顯示當前重構是在「規劃中」、「編輯中」還是「驗證中」。 |
 | `StopConditions.tsx` | 停止條件控制面板。顯示並允許使用者編輯自動重構的停止條件 (如最大次數、目標通過率)。 |
 | `Guidelines.tsx` | 指引組件。顯示重構的準則或 Prompt 提示。 |
+| `ui/` | **[UI 庫]** 存放 Shadcn UI 的通用組件 (如 `Button`, `Input`, `Card`)，提供一致的設計風格。 |
 
 ### 工具庫 - `frontend/src/lib/`
 
