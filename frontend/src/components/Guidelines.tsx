@@ -1,6 +1,10 @@
-import { useState } from 'react';
-import { HelpCircle, X } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { HelpCircle } from 'lucide-react';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 
 interface GuidelinesProps {
   title: string;
@@ -8,45 +12,23 @@ interface GuidelinesProps {
 }
 
 export function Guidelines({ title, children }: GuidelinesProps) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div className="relative inline-block">
-      <button
-        onClick={() => setOpen(!open)}
-        className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
-        title={title}
-      >
-        <HelpCircle className="w-5 h-5" />
-      </button>
-      
-      {open && (
-        <>
-          <div 
-            className="fixed inset-0 z-40" 
-            onClick={() => setOpen(false)} 
-          />
-          <div className={cn(
-            "absolute right-0 top-full mt-2 z-50",
-            "w-80 p-4 bg-card border rounded-lg shadow-lg",
-            "animate-in fade-in-0 zoom-in-95"
-          )}>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="font-semibold text-sm">{title}</h4>
-              <button 
-                onClick={() => setOpen(false)}
-                className="p-1 rounded hover:bg-muted"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="text-sm text-muted-foreground space-y-2">
-              {children}
-            </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
+          <HelpCircle className="w-5 h-5" />
+          <span className="sr-only">View guidelines</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-80" align="end">
+        <div className="space-y-2">
+          <h4 className="font-semibold text-sm leading-none mb-3">{title}</h4>
+          <div className="text-sm text-muted-foreground space-y-2">
+            {children}
           </div>
-        </>
-      )}
-    </div>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 

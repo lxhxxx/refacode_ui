@@ -9,11 +9,11 @@ interface IterationTimelineProps {
   onSelect: (num: number) => void;
 }
 
-export function IterationTimeline({ 
-  iterations, 
-  currentIteration, 
+export function IterationTimeline({
+  iterations,
+  currentIteration,
   selectedIteration,
-  onSelect 
+  onSelect
 }: IterationTimelineProps) {
   return (
     <div className="space-y-1">

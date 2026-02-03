@@ -25,6 +25,19 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose
+} from "@/components/ui/dialog";
 
 
 type AppPhase = 'init' | 'analyzing' | 'analyzed' | 'start' | 'running' | 'completed';
@@ -47,47 +60,34 @@ interface EditorWithPreviewProps {
 }
 
 function EditorWithPreview({ label, value, onChange }: EditorWithPreviewProps) {
-  const [mode, setMode] = useState<'write' | 'preview'>('write');
-
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label className="text-sm font-medium">{label}</label>
-        <div className="flex bg-muted rounded-md p-1">
-          <button
-            onClick={() => setMode('write')}
-            className={cn(
-              "px-3 py-1 text-xs font-medium rounded-sm transition-all",
-              mode === 'write' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Write
-          </button>
-          <button
-            onClick={() => setMode('preview')}
-            className={cn(
-              "px-3 py-1 text-xs font-medium rounded-sm transition-all",
-              mode === 'preview' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Preview
-          </button>
+      <Tabs defaultValue="write" className="w-full">
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-medium">{label}</label>
+          <TabsList className="h-8 p-1 bg-muted">
+            <TabsTrigger value="write" className="h-6 px-3 text-xs">Write</TabsTrigger>
+            <TabsTrigger value="preview" className="h-6 px-3 text-xs">Preview</TabsTrigger>
+          </TabsList>
         </div>
-      </div>
 
-      {mode === 'write' ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full h-[250px] px-4 py-3 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-mono text-sm"
-        />
-      ) : (
-        <div className="w-full h-[250px] px-4 py-3 rounded-lg border bg-card overflow-auto">
-          <div className="markdown-content">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown>
+        <TabsContent value="write" className="mt-2">
+          <textarea
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="w-full h-[250px] px-4 py-3 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-mono text-sm"
+          />
+        </TabsContent>
+        <TabsContent value="preview" className="mt-2">
+          <div className="w-full h-[250px] rounded-lg border bg-card">
+            <ScrollArea className="h-full w-full">
+              <div className="px-4 py-3 markdown-content">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown>
+              </div>
+            </ScrollArea>
           </div>
-        </div>
-      )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
@@ -120,7 +120,7 @@ function App() {
   const [editedReport, setEditedReport] = useState('');
   const [editedPlan, setEditedPlan] = useState('');
   const [startPrompt, setStartPrompt] = useState('');
-  const [stopConditions] = useState<StopConditions>(defaultStopConditions);
+  const [stopConditions, setStopConditions] = useState<StopConditions>(defaultStopConditions);
 
   // Iteration state
   const [iterations, setIterations] = useState<Iteration[]>([]);
@@ -253,6 +253,7 @@ function App() {
         ));
         setMetricsHistory(prev => [...prev, metrics]);
         setTotalTokens(event.data.metrics.cumulative_tokens);
+        setConsecutiveNoImprovement(event.data.metrics.consecutive_no_improvement || 0);
       } else if (event.type === 'continue') {
         setIterations(prev => prev.map(it =>
           it.number === currentIteration ? { ...it, continue_reason: event.data.reason } : it
@@ -287,29 +288,31 @@ function App() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-primary shadow-sm hover:bg-primary/20 transition-colors">
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="flex flex-col">
-              <h1 className="font-bold text-lg tracking-tight text-foreground/90">AI Code Refactoring</h1>
-              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Iterative Modernization</span>
+              <h1 className="font-bold text-xl tracking-tight text-foreground/90">Refacode</h1>
+              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">AI Code Refactoring</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border shadow-sm transition-all",
-              phase === 'completed'
-                ? "bg-green-500/10 text-green-700 border-green-200"
-                : phase === 'running' || phase === 'analyzing'
-                  ? "bg-blue-500/10 text-blue-700 border-blue-200 animate-pulse"
-                  : "bg-secondary text-secondary-foreground border-transparent"
-            )}>
-              {phase === 'running' || phase === 'analyzing' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
-              <span className="capitalize">{phase}</span>
+            <div className="flex items-center gap-2">
+              <Badge
+                variant={phase === 'completed' ? 'outline' : phase === 'running' || phase === 'analyzing' ? 'default' : 'secondary'}
+                className={cn(
+                  "px-3 py-1.5 text-xs font-medium transition-all gap-1.5",
+                  phase === 'completed' && "bg-green-500/10 text-green-700 hover:bg-green-500/20 border-green-200",
+                  (phase === 'running' || phase === 'analyzing') && "animate-pulse"
+                )}
+              >
+                {phase === 'running' || phase === 'analyzing' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
+                <span className="capitalize">{phase}</span>
+              </Badge>
             </div>
           </div>
         </div>
@@ -364,7 +367,7 @@ function App() {
                   <Button
                     onClick={handleAnalyze}
                     disabled={!repoUrl.trim()}
-                    className="w-full h-11 text-base"
+                    className="w-full h-11 text-base bg-gradient-to-r from-neutral-800 to-neutral-900 hover:from-neutral-900 hover:to-black text-white shadow-md border-0"
                     size="lg"
                   >
                     <Play className="w-4 h-4 mr-2" />
@@ -378,7 +381,7 @@ function App() {
 
             {/* Analysis Progress */}
             {phase === 'analyzing' && (
-              <div className="space-y-4">
+              <div className="space-y-0">
                 <h2 className="font-semibold flex items-center gap-2">
                   <Loader2 className="w-5 h-5 animate-spin text-primary" />
                   Analyzing Repository...
@@ -390,55 +393,65 @@ function App() {
             {/* Analysis Results */}
             {(phase === 'analyzing' || phase === 'analyzed') && (fileTree || reportContent || planContent) && (
               <div className="space-y-4">
-                {/* Tabs */}
-                <div className="flex gap-1 border-b border-border">
-                  {[
-                    { id: 'tree' as const, label: 'File Tree', icon: ListTree },
-                    { id: 'report' as const, label: 'Report', icon: FileText },
-                    { id: 'plan' as const, label: 'Plan', icon: FileCode2 },
-                  ].map(tab => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={cn(
-                        "flex items-center gap-2 px-4 py-2 border-b-2 -mb-px transition-colors",
-                        activeTab === tab.id
-                          ? "border-primary text-foreground"
-                          : "border-transparent text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <tab.icon className="w-4 h-4" />
-                      {tab.label}
-                      {tab.id === 'report' && reportContent && phase === 'analyzing' && (
-                        <Loader2 className="w-3 h-3 animate-spin" />
-                      )}
-                      {tab.id === 'plan' && planContent && phase === 'analyzing' && (
-                        <Loader2 className="w-3 h-3 animate-spin" />
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as AnalysisTab)} className="w-full">
+                  <div className="border-b border-border">
+                    <TabsList className="h-10 bg-transparent p-0">
+                      <TabsTrigger
+                        value="tree"
+                        className="h-10 px-4 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                      >
+                        <ListTree className="w-4 h-4 mr-2" />
+                        File Tree
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="report"
+                        className="h-10 px-4 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                      >
+                        <FileText className="w-4 h-4 mr-2" />
+                        Report
+                        {reportContent && phase === 'analyzing' && (
+                          <Loader2 className="w-3 h-3 animate-spin ml-2" />
+                        )}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="plan"
+                        className="h-10 px-4 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                      >
+                        <FileCode2 className="w-4 h-4 mr-2" />
+                        Plan
+                        {planContent && phase === 'analyzing' && (
+                          <Loader2 className="w-3 h-3 animate-spin ml-2" />
+                        )}
+                      </TabsTrigger>
+                    </TabsList>
+                  </div>
 
-                {/* Tab Content */}
-                <div className="min-h-[400px]">
-                  {activeTab === 'tree' && fileTree && (
-                    <FileTree tree={fileTree} />
-                  )}
-                  {activeTab === 'report' && (
-                    <div className="p-4 bg-card rounded-lg border border-border max-h-[500px] overflow-auto">
-                      <div className="markdown-content">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{reportContent || 'Generating report...'}</ReactMarkdown>
+                  <div className="min-h-[400px] mt-4">
+                    <TabsContent value="tree" className="m-0">
+                      {fileTree && <FileTree tree={fileTree} />}
+                    </TabsContent>
+
+                    <TabsContent value="report" className="m-0">
+                      <div className="bg-card rounded-lg border border-border">
+                        <ScrollArea className="h-[500px]">
+                          <div className="p-4 markdown-content">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>{reportContent || 'Generating report...'}</ReactMarkdown>
+                          </div>
+                        </ScrollArea>
                       </div>
-                    </div>
-                  )}
-                  {activeTab === 'plan' && (
-                    <div className="p-4 bg-card rounded-lg border border-border max-h-[500px] overflow-auto">
-                      <div className="markdown-content">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{planContent || 'Generating plan...'}</ReactMarkdown>
+                    </TabsContent>
+
+                    <TabsContent value="plan" className="m-0">
+                      <div className="bg-card rounded-lg border border-border">
+                        <ScrollArea className="h-[500px]">
+                          <div className="p-4 markdown-content">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>{planContent || 'Generating plan...'}</ReactMarkdown>
+                          </div>
+                        </ScrollArea>
                       </div>
-                    </div>
-                  )}
-                </div>
+                    </TabsContent>
+                  </div>
+                </Tabs>
               </div>
             )}
           </div>
@@ -481,14 +494,81 @@ function App() {
               />
             </div>
 
-            {/* Start Button */}
-            <button
-              onClick={handleStartRefactoring}
-              className="flex items-center justify-center w-full gap-2 px-6 py-3 rounded-lg font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-all"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Start Refactoring
-            </button>
+            {/* Start Button & Config */}
+            <div className="flex gap-4">
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="flex-1 h-12">
+                    <AlertCircle className="w-4 h-4 mr-2" />
+                    Configure Stop Conditions
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Stop Conditions</DialogTitle>
+                    <DialogDescription>
+                      Refactoring will stop automatically when any of these conditions are met.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="max_iter" className="text-right">Max Iterations</Label>
+                      <Input
+                        id="max_iter"
+                        type="number"
+                        value={stopConditions.max_iterations}
+                        onChange={(e) => setStopConditions({ ...stopConditions, max_iterations: parseInt(e.target.value) })}
+                        className="col-span-3"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="pass_rate" className="text-right">Target Pass %</Label>
+                      <Input
+                        id="pass_rate"
+                        type="number"
+                        value={stopConditions.target_test_pass_rate}
+                        onChange={(e) => setStopConditions({ ...stopConditions, target_test_pass_rate: parseFloat(e.target.value) })}
+                        className="col-span-3"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="max_tokens" className="text-right">Max Tokens</Label>
+                      <Input
+                        id="max_tokens"
+                        type="number"
+                        value={stopConditions.max_tokens}
+                        onChange={(e) => setStopConditions({ ...stopConditions, max_tokens: parseInt(e.target.value) })}
+                        className="col-span-3"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="max_consecutive" className="text-right">Max No Improve</Label>
+                      <Input
+                        id="max_consecutive"
+                        type="number"
+                        value={stopConditions.max_consecutive_no_improvement}
+                        onChange={(e) => setStopConditions({ ...stopConditions, max_consecutive_no_improvement: parseInt(e.target.value) })}
+                        className="col-span-3"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button type="button" className="w-full h-11 text-base bg-gradient-to-r from-neutral-800 to-neutral-900 hover:from-neutral-900 hover:to-black text-white shadow-md border-0">Save Changes</Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              <Button
+                onClick={handleStartRefactoring}
+                className="flex-[2] h-12 text-base bg-gradient-to-r from-neutral-800 to-neutral-900 hover:from-neutral-900 hover:to-black text-white shadow-md border-0"
+                size="lg"
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Start Refactoring
+              </Button>
+            </div>
           </div>
         )}
 
@@ -503,13 +583,14 @@ function App() {
                     <Loader2 className="w-5 h-5 animate-spin text-primary" />
                     Refactoring in Progress
                   </h2>
-                  <button
+                  <Button
                     onClick={handleStop}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    variant="destructive"
+                    size="sm"
                   >
-                    <Square className="w-4 h-4" />
+                    <Square className="w-4 h-4 mr-2" />
                     Stop
-                  </button>
+                  </Button>
                 </div>
                 <PhaseProgress
                   phases={[
@@ -586,11 +667,26 @@ function App() {
 
             {/* Final Summary */}
             {phase === 'completed' && finalSummary && (
-              <div className="mt-8 p-6 bg-card rounded-lg border space-y-4">
-                <h3 className="font-semibold text-lg">Final Report</h3>
-                <div className="markdown-content">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{finalSummary.summary_text}</ReactMarkdown>
-                </div>
+              <div className="mt-8">
+                <Card className="overflow-hidden border-neutral-200 dark:border-neutral-800 shadow-lg">
+                  <div className="h-2 bg-gradient-to-r from-neutral-500 to-neutral-600" />
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="p-2 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
+                        <Sparkles className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-semibold text-xl text-neutral-900 dark:text-neutral-100">Final Report</h3>
+                    </div>
+
+                    <div className="bg-neutral-50/50 dark:bg-neutral-900/30 rounded-lg border border-neutral-200 dark:border-neutral-800">
+                      <ScrollArea className="h-[500px]">
+                        <div className="p-6 markdown-content">
+                          <ReactMarkdown remarkPlugins={[remarkGfm]}>{finalSummary.summary_text}</ReactMarkdown>
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             )}
           </div>

@@ -202,6 +202,7 @@ class RefactorEngine:
                 "coverage": iteration.metrics.coverage,
                 "tokens_used": iteration.metrics.tokens_used,
                 "cumulative_tokens": self.project.total_tokens_used,
+                "consecutive_no_improvement": self.consecutive_no_improvement,
                 "files_modified": iteration.metrics.files_modified,
                 "lines_added": iteration.metrics.lines_added,
                 "lines_removed": iteration.metrics.lines_removed

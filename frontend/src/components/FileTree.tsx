@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronRight, ChevronDown, Folder, File, FolderOpen } from 'lucide-react';
 import { FileNode } from '../lib/types';
 import { cn } from '../lib/utils';
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface FileTreeProps {
   node: FileNode;
@@ -81,8 +82,8 @@ export function FileTreeItem({ node, level = 0 }: FileTreeProps) {
 
 export function FileTree({ tree }: { tree: FileNode }) {
   return (
-    <div className="p-4 bg-card rounded-lg border overflow-auto max-h-[500px]">
+    <ScrollArea className="h-[500px] w-full rounded-lg border bg-card p-4">
       <FileTreeItem node={tree} />
-    </div>
+    </ScrollArea>
   );
 }

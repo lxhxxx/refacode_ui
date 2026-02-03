@@ -24,9 +24,9 @@ const defaultPhases: Phase[] = [
 export function PhaseProgress({ phases = defaultPhases, currentPhase }: PhaseProgressProps) {
   const updatedPhases = phases.map(p => ({
     ...p,
-    status: p.id === currentPhase ? 'in_progress' as const : 
-            phases.findIndex(x => x.id === p.id) < phases.findIndex(x => x.id === currentPhase) ? 'complete' as const : 
-            'pending' as const
+    status: p.id === currentPhase ? 'in_progress' as const :
+      phases.findIndex(x => x.id === p.id) < phases.findIndex(x => x.id === currentPhase) ? 'complete' as const :
+        'pending' as const
   }));
 
   return (
