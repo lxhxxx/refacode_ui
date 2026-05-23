@@ -2,6 +2,10 @@
 
 This is an AI-powered code refactoring system that enables iterative modernization of legacy codebases. It features a React frontend with FastAPI backend.
 
+## Demo
+
+https://github.com/user-attachments/assets/b8cf7a08-5660-490b-bfec-fffeb937ce33
+
 ## Prerequisites
 
 Before running the project, you need to install the following tools:
